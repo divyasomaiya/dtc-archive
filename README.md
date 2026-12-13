@@ -1,0 +1,15 @@
+# DTC Archive V1.0
+Hybrid archive: all discoveries private by default; private GitHub repositories cannot be published. Owner token is held only in browser memory. Never share it. Public project cards require explicit approval.
+
+## Deploy
+1. Install Node.js 22 and Git. Extract ZIP, open terminal in dtc-archive. Run `npm install`, `npx wrangler login`.
+2. Run `npx wrangler d1 create dtc-archive`. Copy the database ID into wrangler.toml, replacing REPLACE_WITH_D1_ID.
+3. Run `npx wrangler d1 execute dtc-archive --remote --file=schema.sql`.
+4. Create a GitHub fine-grained personal access token for your repositories with read-only Metadata access, including private repos you want indexed. Ensure GITHUB_OWNER matches your account. Create a Cloudflare API token scoped to your account with Workers Scripts Read, Workers/Pages Read and relevant domain read permissions. Copy account ID from dashboard. Generate a strong random owner token using `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+5. Run `npx wrangler deploy`, then `npx wrangler secret put GITHUB_TOKEN`, `npx wrangler secret put CF_API_TOKEN`, `npx wrangler secret put CF_ACCOUNT_ID`, `npx wrangler secret put OWNER_TOKEN`. Paste each value only into its terminal prompt. The first deployment exposes no private records; owner access fails closed until configured.
+6. Open the Worker URL, choose Owner login, enter owner token, click Sync now. Review cards before publishing. Cron runs every six hours. If sync fails, inspect Worker logs using `npx wrangler tail` and verify token scopes.
+7. In Cloudflare dashboard > Workers & Pages > dtc-archive > Settings > Domains & Routes > Add > Custom Domain, enter archive.hastisavla.com. Do not overwrite an existing DNS record without reviewing it.
+8. Create a private GitHub repo named dtc-archive. Run `git init`, `git add .`, `git commit -m "DTC Archive V1.0"`, `git branch -M main`, `git remote add origin https://github.com/divyasomaiya/dtc-archive.git`, `git push -u origin main`. Optionally connect Worker Builds to this repository; use `npm ci` after committing package-lock.json and `npx wrangler deploy` as deploy command. Keep secrets in Cloudflare.
+
+## Limitations
+Published means provider configuration indicates a deployment or homepage, not verified HTTP uptime. Exact normalized names and Pages repository links are used to match projects; unmatched records may duplicate. Removed upstream projects remain in archive. Descriptions come from GitHub metadata or editable placeholders; no AI-generated README summaries. Icons are SVG initials, editable. Favourites are device-local. TV mode uses fullscreen and keyboard tab navigation, not tested with physical remotes. PWA caches shell only, never private API data. JSON export is a backup of visible owner records, not an automated restore. Owner authentication is a shared high-entropy bearer secret, not multi-user identity or Cloudflare Access. For stronger security, protect owner endpoints with Cloudflare Access in a future release. No live account integration or browser testing performed in packaging environment. Free tier is a target, not a guarantee.

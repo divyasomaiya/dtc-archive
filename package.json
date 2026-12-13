@@ -1,0 +1,1 @@
+{"name":"dtc-archive","version":"1.0.0","type":"module","private":true,"scripts":{"dev":"wrangler dev","deploy":"wrangler deploy","check":"node --check src/index.js && node --check public/app.js && node --check public/sw.js"},"devDependencies":{"wrangler":"^4.0.0"}}
